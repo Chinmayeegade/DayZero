@@ -1,0 +1,44 @@
+# Sponsor rehearsal and submission evidence
+
+The official submission requires a three-minute demo video by 8:00 a.m. Eastern on Sunday, December 13. The published Bilt track description still says “Announced soon.” Confirm any additional requirements with the organizers. [Rules](https://hack.nyueeg.org/rules/) · [Tracks](https://hack.nyueeg.org/tracks/)
+
+## Bilt Member MCP
+
+1. Run `npm.cmd run dev:bilt` in the project folder if port 45454 is closed. Open [the local demo](http://localhost:45454/demo) in the browser you will use to sign in. Choose **Tidewell**, close the guide, then open **Bilt Life Context**. On mobile, open **More sections** first.
+2. Select **Connect Bilt** and sign in on Bilt’s own page. Read the consent screen and approve if comfortable. The approved callback is `http://localhost:45454/callback`. Stay in the same browser profile and use `localhost` throughout.
+3. After Bilt returns you to DAYZERO, confirm the **Connected (read-only use)** label. Select **See what DAYZERO could read**. If the account reports that MCP access is disabled, ask the organizer to enable access for your account in their private channel. For a declined or expired sign-in, start again from **Connect Bilt**.
+4. Select one appropriate read-only tool that needs no arguments, then select **Read 1 selected**. The tool list alone does not verify a read. Verify that the review card receives actual fields. Record only the status and a field count.
+5. Leave sensitive fields unchecked. If Bilt returned a suitable monthly cost, include just that field, select **Review costs for this timeline**, pick the reviewed value in the matching drop-down, and confirm. Verify that **Current monthly amounts** updates. Without a suitable field, document the successful read separately and use the public synthetic example for the budget demonstration.
+6. Before recording or sharing your browser, use **Restore onboarding amounts** if you applied totals, **Delete imported data**, and **Disconnect**. Deletion clears raw browser fields. Restoring onboarding amounts affects future simulation days. Use the public synthetic example on camera unless you have a suitable test account and permission.
+
+## Bilt Checkout staging handoff
+
+Ask Bilt or the event organizer for the following through their private handoff:
+
+- A **staging partner client ID and client secret** for the Bilt-hosted Checkout SDK flow. Bilt binds the token audience and `checkout.sessions:create` scope during onboarding. Confirm that this partner can create **and read** hosted sessions for its staging merchant registration. The Member MCP client ID serves a different purpose.
+- The merchant’s **approved staging items**, each with the exact integrator SKU, item title, and per-unit price in integer **USD cents**. DAYZERO uses these as `skuId`, `title`, and `unitPriceCents`. Optional fields are `category`, `description`, and `imageUrl`. A merchant/catalog identifier can help Bilt identify the correct registration. The existing hosted line-item flow does not send a merchant catalog ID.
+- Confirmation that the rehearsal can use an app-generated guest customer reference and the success, cancel, and expiry returns at `http://localhost:45454/sim?checkout=<outcome>#launch`. Ask for an enabled staging test member or fixture if the registration requires one. Use the provider’s staging test card. A webhook public key and registered HTTPS endpoint would be a separate milestone because this app verifies final status by reading the session.
+
+Enter `BILT_CHECKOUT_CLIENT_ID` and `BILT_CHECKOUT_CLIENT_SECRET` directly in the ignored `.env.local`. Put the approved item list in the ignored `private/bilt-catalog.json` and set `BILT_CHECKOUT_CATALOG_PATH=private/bilt-catalog.json`, or use server-side `BILT_CHECKOUT_CATALOG_JSON`. Leave the staging URLs at their defaults. Restart locally, then use **Launch plan** to verify that the item and price match the merchant catalog, the hosted staging checkout opens, and DAYZERO reads back `COMPLETED` after a test payment. The current status is contract and mock tested. [Bilt Checkout SDK contract](https://developers.bilt.com/docs/specs/checkout-sdk.yml)
+
+## Optional provider credentials
+
+**String.** Sign into the String portal and generate a **Web Access** API key. Use only included free or sponsor credit. Store the key as `STRING_API_KEY` in ignored `.env.local`, restart, and use **Market** or the onboarding research action with fictional, non-sensitive inputs. Verify a source URL and retrieval timestamp. Anonymous Search/Fetch has been exercised locally. Public display requires terms or written sponsor permission that cover redistribution. The current app uses Search/Fetch. The competition track explicitly calls for String’s browser, which DAYZERO has not implemented. [String portal](https://portal.usestring.ai/) · [Authentication](https://docs.usestring.ai/get-started/authentication) · [Terms](https://usestring.ai/terms) · [Track](https://hack.nyueeg.org/tracks/#best-use-of-string)
+
+**Whop.** Create a business in the Whop sandbox, then create a private sandbox product and a plan for Founder Studio. In **Developer → Account API Keys**, create a sandbox key with checkout configuration access. Store `WHOP_ENVIRONMENT=sandbox`, `WHOP_API_KEY`, and `WHOP_PREMIUM_PLAN_ID` in ignored `.env.local`. The current adapter sends `plan_id`. Whop’s current quickstart uses `variant_id` for the newer contract, so verify the adapter’s request against the sandbox before describing checkout as working. In **Developer → Webhooks**, register the HTTPS URL of an isolated test deployment’s `/api/whop/webhook`, select `payment.succeeded` and the appropriate membership lifecycle events, and place its secret in that deployment’s server-only `WHOP_WEBHOOK_SECRET`. Prove entitlement changes via a signed sandbox event for the same install. `WHOP_COMPANY_ID` and `WHOP_PREMIUM_PRODUCT_ID` are not required by this adapter. [Whop sandbox](https://docs.whop.com/developer/guides/sandbox) · [API quickstart](https://docs.whop.com/developer/quickstart)
+
+Enter secrets directly in a local editor or a test deployment’s secret manager. Keep them out of chat, command history, screenshots, version control, and all `NEXT_PUBLIC_` variables. Leave the working public deployment untouched during credential setup.
+
+## Feature-to-track mapping
+
+| Track | Evidence to show | Verification and eligibility gap |
+|---|---|---|
+| **Bilt** | [Consent and field review](../src/components/views/bilt.tsx), [read-only policy](../src/lib/bilt/policy.ts), [checkout client](../src/lib/bilt/checkout.ts). The public example maps reviewed housing from $1,850 to $2,100, changing the timeline’s costs. | Synthetic mapping and write blocks tested. A live read requires user consent and enabled access. Checkout awaits staging credentials and catalog. Confirm the final track brief with Bilt. |
+| **Netlify** | [Public DAYZERO](https://dayzero-sim.netlify.app/), [Netlify config](../netlify.toml), [shared Blobs quotas](../src/lib/provider-guard.ts), [pilot form](../public/__forms.html). | Public serving, Blobs quota and hosted Gemini verified. Forms wired, submission unverified. |
+| **Vert UI/UX** | [Interactive preview](../src/components/landing-preview.tsx), [Boardroom](../src/components/views/boardroom.tsx), [Market Intelligence](../src/components/views/market.tsx), [desktop/mobile tests](../e2e/upgrade.spec.ts). | Original fictional portraits, live founder preview, explicit frame sharing, role-specific meetings, comparison cards, and caption and keyboard flows. The visual media exercises use synthetic fixtures. |
+| **Grand Prize** | Free-form world generation, product-evidence judging, a causal debrief and same-seed Parallel Lives. See [demo script](DEMO_SCRIPT.md) and [engine tests](../tests/engine.test.ts). | Production AI and deterministic comparison verified. Present the scenarios as fictional. |
+| **Whop** | [Checkout and webhook verification](../src/lib/whop.ts), [entitlement storage](../src/lib/whop-store.ts), [pricing page](../src/app/pricing/page.tsx). Founder Studio monetizes additional branches. | Signature, idempotency and persistence tested. Sandbox checkout and entitlement unverified. |
+| **String** | [Sourced research route](../src/app/api/research/route.ts), with URLs, timestamps, and evidence checks for extracted prices. | Local anonymous Search/Fetch verified. The published track calls for String’s agentic browser. |
+| **Peri Forward Deployed** | [Pilot page](../src/app/pilot/page.tsx) can capture a real organization’s decision and feedback with consent. | The track calls for solving a real business problem after consultation. No completed consultation or customer feedback is recorded. |
+
+**Known-good rollback:** Netlify deploy `6b1ddafe7a02d332545a01a9` and local Git tag `dayzero-production-6b1ddafe` identify the prior verified release.
